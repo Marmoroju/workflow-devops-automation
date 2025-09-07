@@ -169,9 +169,7 @@ jobs:
     if: ${{ github.event.inputs.destroy == 'true' }}
     name: Destruir Infraestrutura
     runs-on: ubuntu-latest
-    env:
-      ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
-      TF_VAR_subscription_id: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+    
     steps:
       - name: Checkout do código
         uses: actions/checkout@v3

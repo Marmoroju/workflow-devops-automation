@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   validate:
-    if: ${{ github.even.inputs.destroy == 'false' }}
+    if: ${{ github.event.inputs.destroy == 'false' }}
     name: Validar Terraform
     runs-on: ubuntu-latest
     steps:

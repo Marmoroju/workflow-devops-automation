@@ -35,12 +35,12 @@ jobs:
           terraform init
           terraform fmt -check
           terraform validate
-       - name: Terraform Plan
-         working-directory: infra
-         env:
-           ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
-           TF_VAR_subscription_id: ${{ secrets.ARM_SUBSCRIPTION_ID }}
-         run: terraform plan -out=tfplan
+      - name: Terraform Plan
+        working-directory: infra
+        env:
+          ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+          TF_VAR_subscription_id: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+        run: terraform plan -out=tfplan
 
   deploy:
     if: ${{ github.event.inputs.destroy == 'false' }}

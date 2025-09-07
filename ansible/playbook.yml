@@ -22,9 +22,21 @@
     
     - name: Adicionar repositório do Docker
       apt:
-        name: docker-ce
+        repo: deb [arch=amd64] https://download.docker.com/linux/ubuntu {{ ansible_lsb.codename }} stable
         state: present
         update_cache: yes
+    
+    - name: Atualizar cache do APT após adicionar repositório
+      apt:
+        update_cache: yes
+
+    - name: Instalar Docker
+      apt:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+        state: present
     
     - name: Adicionar usuário ao grupo Docker
       user:

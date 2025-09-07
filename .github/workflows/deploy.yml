@@ -15,7 +15,7 @@ permissions:
 jobs:
   validate:
     if: ${{ github.event.inputs.destroy == 'false' }}
-    name: 🔎 Validar Terraform
+    name: Validar Terraform
     runs-on: ubuntu-latest
     steps:
       - name: Checkout do código
@@ -35,6 +35,7 @@ jobs:
           terraform init
           terraform fmt -check
           terraform validate
+      
       - name: Terraform Plan
         working-directory: infra
         env:
@@ -44,7 +45,7 @@ jobs:
 
   deploy:
     if: ${{ github.event.inputs.destroy == 'false' }}
-    name: 🚀 Deploy e Configuração
+    name: Deploy e Configuração
     needs: validate
     runs-on: ubuntu-latest
     outputs:
@@ -67,8 +68,10 @@ jobs:
 
       - name: Aplicar Terraform
         working-directory: infra
-        run: |
-          export ARM_SUBSCRIPTION_ID=${{ secrets.ARM_SUBSCRIPTION_ID }}
+        env:
+          ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+          TF_VAR_subscription_id: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+        run:
           terraform init
           terraform apply -auto-approve
 
@@ -105,7 +108,7 @@ jobs:
 
   post-tests:
     if: ${{ github.event.inputs.destroy == 'false' }}
-    name: ✅ Pós-Testes de Infra
+    name: Pós-Testes de Infra
     needs: deploy
     runs-on: ubuntu-latest
     env:
@@ -125,10 +128,10 @@ jobs:
           sleep 30
           response=$(curl -s -o /dev/null -w "%{http_code}" http://$PUBLIC_IP:8081/swagger-ui/index.html)
           if [ "$response" != "200" ]; then
-            echo "❌ Swagger não respondeu como esperado. Status HTTP: $response"
+            echo "Swagger não respondeu como esperado. Status HTTP: $response"
             exit 1
           else
-            echo "✅ Swagger disponível em /swagger-ui/index.html na porta 8081!"
+            echo "Swagger disponível em /swagger-ui/index.html na porta 8081!"
           fi
 
       - name: Verificar status da VM
@@ -142,10 +145,10 @@ jobs:
           echo "Status da VM: $status"
 
           if [ "$status" != "VM running" ]; then
-              echo "❌ A VM não está em execução!"
+              echo "A VM não está em execução!"
               exit 1
           else
-              echo "✅ VM está rodando com sucesso!"
+              echo "VM está rodando com sucesso!"
           fi
 
       - name: Verificar regra da NSG para porta 8081
@@ -156,15 +159,15 @@ jobs:
             --query "[?destinationPortRange=='8081' && access=='Allow']")
 
           if [ "$result" = "[]" ]; then
-            echo "❌ Porta 8081 não está liberada na NSG!"
+            echo "Porta 8081 não está liberada na NSG!"
             exit 1
           else
-            echo "✅ Porta 8081 está liberada corretamente na NSG!"
+            echo "Porta 8081 está liberada corretamente na NSG!"
           fi
 
   destroy:
     if: ${{ github.event.inputs.destroy == 'true' }}
-    name: 🧨 Destruir Infraestrutura
+    name: Destruir Infraestrutura
     runs-on: ubuntu-latest
     env:
       ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
@@ -183,7 +186,10 @@ jobs:
 
       - name: Executar Terraform Destroy
         working-directory: infra
-        run: |
+        env:
+          ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+          TF_VAR_subscription_id: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+        run:
           terraform init
           terraform destroy -auto-approve
 

@@ -1,18 +1,22 @@
 variable "resource_group_name" {
-    description = "Nome do Resource Group"
-    type = string
-    default = "rg-tfstate"
+  description = "Nome do Resource Group"
+  type        = string
+  default     = "rg-tfstate"
 }
 
 variable "location" {
-    description = "Região do  Azure"
-    type = string
-    default = "East US"
+  description = "Região do  Azure"
+  type        = string
+  default     = "East US"
 }
 
 variable "admin_password" {
-    description = "Senha do usuário administrador"
-    type = string
-    sensitive = true
-    default = "Torresmo!@123(*@)"
+  description = "Senha do usuário administrador"
+  type        = string
+  sensitive   = true
+  default     = "Torresmo!@123(*@)"
+}
+
+variable "subscription_id" {
+  type = string
 }

@@ -1,5 +1,6 @@
 provider "azurerm" {
   features {}
+  subscription_id = "105cb4ae-0956-47c3-b855-a699f77fb8b8"
 }
 
 resource "azurerm_resource_group" "rg" {

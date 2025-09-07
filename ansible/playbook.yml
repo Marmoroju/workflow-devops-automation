@@ -10,7 +10,7 @@
           - apt-transport-https
           - ca-certificates
           - curl
-          - gnup
+          - gnupg
           - lsb-release
         state: present
         update_cache: yes

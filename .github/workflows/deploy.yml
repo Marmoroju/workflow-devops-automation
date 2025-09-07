@@ -73,6 +73,8 @@ jobs:
           TF_VAR_subscription_id: ${{ secrets.ARM_SUBSCRIPTION_ID }}
         run: |
           terraform init
+          terraform state rm azurerm_resource_group.rg || true
+          terraform import azurerm_resource_group.rg /subscriptions/${{ secrets.ARM_SUBSCRIPTION_ID }}/resourceGroups/rg-tfstate
           terraform apply -auto-approve
 
       - name: Capturar Outputs

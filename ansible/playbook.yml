@@ -1,50 +1,30 @@
----
-- name: Instalar Docker no ubuntu
+- name: Instalar Docker no Ubuntu (produção)
   hosts: vm
   become: yes
-  
+
   tasks:
-    - name: Instalar dependências
+    - name: Instalar dependências básicas
       apt:
         name:
-          - apt-transport-https
-          - ca-certificates
           - curl
+          - ca-certificates
           - gnupg
           - lsb-release
         state: present
         update_cache: yes
-    
-    - name: Adicionar chave GPG oficial do Docker
-      apt_key:
-        url: https://download.docker.com/linux/ubuntu/gpg
-        state: present
-    
-    - name: Adicionar repositório do Docker
-      apt:
-        repo: deb [arch=amd64] https://download.docker.com/linux/ubuntu {{ ansible_lsb.codename }} stable
-        state: present
-        update_cache: yes
-    
-    - name: Atualizar cache do APT após adicionar repositório
-      apt:
-        update_cache: yes
 
-    - name: Instalar Docker
-      apt:
-        name:
-          - docker-ce
-          - docker-ce-cli
-          - containerd.io
-        state: present
-    
+    - name: Instalar Docker via script oficial
+      shell: curl -fsSL https://get.docker.com | bash
+      args:
+        executable: /bin/bash
+
     - name: Adicionar usuário ao grupo Docker
       user:
         name: "{{ ansible_user }}"
         groups: docker
         append: yes
 
-    - name: Iniciar e habilitar serviço Docker
+    - name: Garantir que o serviço Docker está iniciado e habilitado
       systemd:
         name: docker
         state: started
@@ -58,3 +38,4 @@
         restart_policy: always
         published_ports:
           - "8081:8081"
+

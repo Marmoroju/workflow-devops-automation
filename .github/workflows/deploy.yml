@@ -32,7 +32,6 @@ jobs:
       - name: Validar Sintaxe e Plano
         working-directory: infra
         run: |
-          export ARM_SUBSCRIPTION_ID=${{ secrets.ARM_SUBSCRIPTION_ID }}
           terraform init -no-color
           terraform fmt -check
           terraform validate
@@ -65,7 +64,6 @@ jobs:
       - name: Aplicar Terraform
         working-directory: infra
         run: |
-          export ARM_SUBSCRIPTION_ID=${{ secrets.ARM_SUBSCRIPTION_ID }}
           terraform init
           terraform apply -auto-approve
       
